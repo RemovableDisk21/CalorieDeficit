@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Deficit Journey</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e1e24">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon.png">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+
+    <div id="registration-page" class="screen-container">
+        <div class="reg-card">
+            <h2>Set Up Profile</h2>
+            <form id="reg-form">
+                <div class="form-group">
+                    <label for="name">Your Name</label>
+                    <input type="text" id="name" required placeholder="e.g., Alex">
+                </div>
+                <div class="form-group" style="display: flex; gap: 10px;">
+                    <div style="flex: 1;"><label for="dob">Date of Birth</label><input type="date" id="dob" required></div>
+                </div>
+                <div class="form-group" style="display: flex; gap: 10px;">
+                    <div style="flex: 1;"><label for="height">Height (cm)</label><input type="number" id="height" required placeholder="175"></div>
+                    <div style="flex: 1;"><label for="start-weight">Start Wt. (kg)</label><input type="number" id="start-weight" required placeholder="80" step="0.1"></div>
+                </div>
+                <div class="form-group"><label for="tdee">Maintenance (TDEE)</label><input type="number" id="tdee" required placeholder="e.g., 2500" min="1000"></div>
+                <div class="form-group">
+                    <label for="deficit">Daily Deficit Goal</label>
+                    <select id="deficit" required>
+                        <option value="100">Remove 100 kcal</option>
+                        <option value="200">Remove 200 kcal</option>
+                        <option value="300">Remove 300 kcal</option>
+                        <option value="400">Remove 400 kcal</option>
+                        <option value="500" selected>Remove 500 kcal</option>
+                        <option value="600">Remove 600 kcal</option>
+                        <option value="700">Remove 700 kcal</option>
+                        <option value="800">Remove 800 kcal</option>
+                        <option value="900">Remove 900 kcal</option>
+                        <option value="1000">Remove 1000 kcal</option>
+                    </select>
+                </div>
+                <button type="submit" class="primary-btn">Start Tracking</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="main-app" class="screen-container" style="display: none;">
+        
+        <header class="top-panel">
+            <h1>Welcome back, <span id="display-name"></span>!</h1>
+        </header>
+
+        <main class="middle-panel" id="content-area">
+            <div class="stats-grid">
+                <div class="stat-card"><span class="stat-label">TDEE</span><span class="stat-value" id="home-tdee">0</span></div>
+                <div class="stat-card highlight-card"><span class="stat-label">Target (kcal)</span><span class="stat-value" id="home-target">0</span></div>
+                <div class="stat-card"><span class="stat-label">Total Eaten</span><span class="stat-value" id="home-total">0</span></div>
+            </div>
+
+            <div class="table-container">
+                <table id="food-table">
+                    <thead><tr><th>Food/Meal</th><th>Kcal</th><th>Pro (g)</th><th>Carbs (g)</th><th>Act</th></tr></thead>
+                    <tbody id="food-list"></tbody>
+                </table>
+            </div>
+
+            <button id="fab-add" class="fab"><i class="fa-solid fa-plus"></i></button>
+        </main>
+
+        <main class="middle-panel" id="calendar-view" style="display: none;">
+            <div class="calendar-header">
+                <button id="prev-month" class="icon-btn"><i class="fa-solid fa-chevron-left"></i></button>
+                <div style="text-align: center;"><h2 id="calendar-month-year">Month Year</h2><button id="go-today-btn" class="today-btn">Today</button></div>
+                <button id="next-month" class="icon-btn"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <div class="calendar-grid" id="cal-grid">
+                <div class="day-name">Sun</div><div class="day-name">Mon</div><div class="day-name">Tue</div>
+                <div class="day-name">Wed</div><div class="day-name">Thu</div><div class="day-name">Fri</div><div class="day-name">Sat</div>
+            </div>
+        </main>
+
+        <main class="middle-panel" id="profile-view" style="display: none; padding: 0;">
+            <div id="profile-main-menu" style="padding: 20px; height: 100%; display: flex; flex-direction: column;">
+                <div class="profile-menu-item profile-nav-btn" data-target="profile-personal"><span><i class="fa-solid fa-id-card"></i> Personal Info</span><i class="fa-solid fa-chevron-right"></i></div>
+                <div class="profile-menu-item profile-nav-btn" data-target="profile-weighins"><span><i class="fa-solid fa-weight-scale"></i> Weigh-ins</span><i class="fa-solid fa-chevron-right"></i></div>
+                <div class="profile-menu-item profile-nav-btn" data-target="profile-reports"><span><i class="fa-solid fa-chart-line"></i> Reports</span><i class="fa-solid fa-chevron-right"></i></div>
+                <div style="margin-top: auto;"><button id="reset-app-btn" class="danger-btn"><i class="fa-solid fa-triangle-exclamation"></i> Reset Profile</button></div>
+            </div>
+
+            <div id="profile-personal" class="profile-sub-screen" style="display: none; padding: 20px;">
+                <button class="back-btn back-to-profile"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                <h2>Personal Info</h2>
+                <div class="stat-card" style="text-align: left; margin-bottom: 20px;">
+                    <p><strong>Name:</strong> <span id="prof-name"></span></p>
+                    <p><strong>DOB:</strong> <span id="prof-dob"></span> (<span id="prof-age"></span> yrs)</p>
+                    <p><strong>Height:</strong> <span id="prof-height"></span> cm &nbsp;|&nbsp; <strong>Start Wt:</strong> <span id="prof-start-wt"></span> kg</p>
+                </div>
+                <div class="form-group"><label>TDEE (Maintenance)</label><input type="number" id="update-tdee"></div>
+                <div class="form-group"><label>Calories to Remove (Deficit)</label><input type="number" id="update-deficit" step="100"></div>
+                <div class="stat-card highlight-card" style="margin-bottom: 20px;"><span class="stat-label">New Daily Target</span><span class="stat-value" id="update-target">0</span></div>
+                <button id="save-personal-btn" class="primary-btn">Update Goals</button>
+            </div>
+
+            <div id="profile-weighins" class="profile-sub-screen" style="display: none; padding: 20px;">
+                <button class="back-btn back-to-profile"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h2>Weigh-ins</h2><button id="open-weighin-modal" class="primary-btn" style="width: auto; padding: 8px 15px; margin: 0;"><i class="fa-solid fa-plus"></i> Add</button>
+                </div>
+                <div class="table-container">
+                    <table><thead><tr><th>Date</th><th>Weight (kg)</th><th>Trend</th></tr></thead><tbody id="weighin-list"></tbody></table>
+                </div>
+            </div>
+
+            <div id="profile-reports" class="profile-sub-screen" style="display: none; padding: 20px;">
+                <button class="back-btn back-to-profile"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                <h2>Reports</h2>
+                <div class="form-group"><label>Select Month</label><input type="month" id="report-month-selector"></div>
+                <button id="generate-report-btn" class="primary-btn" style="margin-bottom: 20px;">Generate</button>
+                <div id="report-content" style="display: none;">
+                    <div class="table-container" style="padding: 10px; margin-bottom: 20px; background: white;"><canvas id="reportChart"></canvas></div>
+                    <div class="stat-card" style="text-align: left;">
+                        <h3 style="margin-bottom: 10px; color: var(--accent-color);"><i class="fa-solid fa-robot"></i> AI Insight</h3>
+                        <div id="ai-report-text" style="font-size: 14px; line-height: 1.5; color: var(--text-muted);">Generating analysis...</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <nav class="bottom-menu">
+            <button class="nav-item active" data-target="home"><i class="fa-solid fa-house"></i><span>Home</span></button>
+            <button class="nav-item" data-target="calendar"><i class="fa-solid fa-calendar-days"></i><span>History</span></button>
+            <button class="nav-item" data-target="profile"><i class="fa-solid fa-user"></i><span>Profile</span></button>
+        </nav>
+
+    </div>
+
+    <div id="food-modal" class="modal">
+        <div class="modal-content" style="max-height: 90vh; overflow-y: auto;">
+            <h3>Log Meals</h3>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 15px;">Add multiple items at once to save time.</p>
+            
+            <div id="bulk-food-container"></div>
+            
+            <button id="add-entry-row-btn" style="background: none; border: 1px dashed var(--accent-color); color: var(--accent-color); padding: 10px; width: 100%; border-radius: 10px; margin-bottom: 15px; cursor: pointer; font-weight: bold;">
+                <i class="fa-solid fa-plus"></i> Add Another Item
+            </button>
+
+            <button id="fetch-gemini-btn" class="primary-btn"><i class="fa-solid fa-wand-magic-sparkles"></i> Get Nutrition</button>
+            <button id="close-modal-btn" class="danger-btn" style="margin-top: 10px;">Cancel</button>
+        </div>
+    </div>
+
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <h3>Edit Food</h3><input type="hidden" id="edit-food-id">
+            <div class="form-group"><label>Food Name</label><input type="text" id="edit-food-name"></div>
+            <div class="form-group"><label>Weight (grams)</label><input type="number" id="edit-food-grams" min="1"></div>
+            <button id="save-edit-btn" class="primary-btn"><i class="fa-solid fa-wand-magic-sparkles"></i> Update Nutrition</button>
+            <button id="close-edit-btn" class="danger-btn" style="margin-top: 10px;">Cancel</button>
+        </div>
+    </div>
+
+    <div id="history-modal" class="modal">
+        <div class="modal-content" style="max-width: 400px; width: 95%;">
+            <h3 id="history-date-title">Date</h3>
+            <div class="table-container history-scroll-container">
+                <table><thead><tr><th>Food/Meal</th><th>Kcal</th><th>Pro</th><th>Carbs</th></tr></thead><tbody id="history-food-list"></tbody></table>
+            </div>
+            <div style="margin-top: 15px; text-align: right; font-weight: bold; font-size: 18px;">
+                Total: <span id="history-total-cals" style="color: var(--accent-color);">0</span> kcal
+            </div>
+            <button id="close-history-btn" class="danger-btn" style="margin-top: 15px;">Close</button>
+        </div>
+    </div>
+
+    <div id="weighin-modal" class="modal">
+        <div class="modal-content">
+            <h3>Log Weight</h3>
+            <div class="form-group"><label>Date</label><input type="date" id="weighin-date"></div>
+            <div class="form-group"><label>Weight (kg)</label><input type="number" id="weighin-weight" step="0.1"></div>
+            <button id="save-weighin-btn" class="primary-btn">Save</button>
+            <button id="close-weighin-btn" class="danger-btn" style="margin-top: 10px;">Cancel</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
